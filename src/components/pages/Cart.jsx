@@ -1,9 +1,13 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { decrement } from "../../redux/counterSlice";
+import { deleteCart } from "../../redux/cartSlice";
 
 export default function Cart() {
   let dispatch = useDispatch();
+
+  let cart = useSelector((myStore) => myStore.cartStore.cart);
+
   return (
     <div>
       <h1>Cart</h1>
@@ -15,8 +19,13 @@ export default function Cart() {
           <div className="mt-6 sm:mt-8 md:gap-6 lg:flex lg:items-start xl:gap-8">
             <div className="mx-auto w-full flex-none lg:max-w-2xl xl:max-w-4xl">
               <div className="space-y-6">
-
-                <CartRow/>
+                {cart.length >= 1 ? (
+                  cart.map((cartObject, index) => (
+                    <CartRow cartObject={cartObject} key={index} />
+                  ))
+                ) : (
+                  <p>No items in Cart</p>
+                )}
               </div>
             </div>
             <div className="mx-auto mt-6 max-w-4xl flex-1 space-y-6 lg:mt-0 lg:w-full">
@@ -137,14 +146,25 @@ export default function Cart() {
   );
 }
 
-function CartRow() {
+function CartRow({ cartObject }) {
+  let dispatch = useDispatch();
+
+  let { id } = cartObject;
+  let removeCart = () => {
+    if (confirm("Do you want to delete this?")) dispatch(deleteCart({ id }));
+  };
+
+  let changeQuantity =(type)=>{
+
+  }
+
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 md:p-6">
       <div className="space-y-4 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
         <a href="#" className="shrink-0 md:order-1">
           <img
             className="h-20 w-20 dark:hidden"
-            src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/imac-front.svg"
+            src={cartObject.image}
             alt="imac image"
           />
           <img
@@ -159,6 +179,7 @@ function CartRow() {
         <div className="flex items-center justify-between md:order-3 md:justify-end">
           <div className="flex items-center">
             <button
+            onClick = {()=> changeQuantity('-')}
               type="button"
               id="decrement-button"
               data-input-counter-decrement="counter-input"
@@ -186,10 +207,11 @@ function CartRow() {
               data-input-counter=""
               className="w-10 shrink-0 border-0 bg-transparent text-center text-sm font-medium text-gray-900 focus:outline-none focus:ring-0 dark:text-white"
               placeholder=""
-              defaultValue={2}
+              defaultValue={cartObject.quantity}
               required=""
             />
             <button
+            onClick = {()=> changeQuantity('+')}
               type="button"
               id="increment-button"
               data-input-counter-increment="counter-input"
@@ -214,7 +236,7 @@ function CartRow() {
           </div>
           <div className="text-end md:order-4 md:w-32">
             <p className="text-base font-bold text-gray-900 dark:text-white">
-              $1,499
+              $ {cartObject.quantity * cartObject.price}
             </p>
           </div>
         </div>
@@ -223,8 +245,7 @@ function CartRow() {
             href="#"
             className="text-base font-medium text-gray-900 hover:underline dark:text-white"
           >
-            PC system All in One APPLE iMac (2023) mqrq3ro/a, Apple M3, 24"
-            Retina 4.5K, 8GB, SSD 256GB, 10-core GPU, Keyboard layout INT
+            {cartObject.title} | $ {cartObject.price}
           </a>
           <div className="flex items-center gap-4">
             <button
@@ -251,6 +272,7 @@ function CartRow() {
               Add to Favorites
             </button>
             <button
+              onClick={removeCart}
               type="button"
               className="inline-flex items-center text-sm font-medium text-red-600 hover:underline dark:text-red-500"
             >
