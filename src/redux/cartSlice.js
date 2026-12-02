@@ -16,11 +16,18 @@ export let cartSlice = createSlice({
       state.cart = state.cart.filter((obj)=> obj.id != id)
       localStorage.setItem('CART', JSON.stringify(state.cart))
     },
-    changeQunatity: (state) => {
-      state.cart -= 1;
+    changeQuantity: (state, reqData) => {
+        let {id, finalQuantity} = reqData.payload;
+        state.cart = state.cart.filter((obj)=> { 
+          if(obj.id == id){
+            obj['quantity'] = finalQuantity
+          }
+          return obj
+          })
+          localStorage.setItem('CART', JSON.stringify(state.cart))
     },
   },
 });
 
-export const { addToCart, deleteCart, changeQunatity } = cartSlice.actions;
+export const { addToCart, deleteCart, changeQuantity } = cartSlice.actions;
 export default cartSlice.reducer;

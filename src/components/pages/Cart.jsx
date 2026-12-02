@@ -1,16 +1,18 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { decrement } from "../../redux/counterSlice";
-import { deleteCart } from "../../redux/cartSlice";
+import { changeQuantity, deleteCart } from "../../redux/cartSlice";
 
 export default function Cart() {
   let dispatch = useDispatch();
 
   let cart = useSelector((myStore) => myStore.cartStore.cart);
 
+  let total = cart.reduce((total, obj)=> total += obj.quantity * obj.price, 0)
+
   return (
     <div>
-      <h1>Cart</h1>
+      <h1></h1>
       <section className="bg-white py-8 antialiased dark:bg-gray-900 md:py-16">
         <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white sm:text-2xl">
@@ -40,31 +42,16 @@ export default function Cart() {
                         Original price
                       </dt>
                       <dd className="text-base font-medium text-gray-900 dark:text-white">
-                        $7,592.00
+                        $ {Math.round(total,2)}
                       </dd>
                     </dl>
-                    <dl className="flex items-center justify-between gap-4">
-                      <dt className="text-base font-normal text-gray-500 dark:text-gray-400">
-                        Savings
-                      </dt>
-                      <dd className="text-base font-medium text-green-600">
-                        -$299.00
-                      </dd>
-                    </dl>
-                    <dl className="flex items-center justify-between gap-4">
-                      <dt className="text-base font-normal text-gray-500 dark:text-gray-400">
-                        Store Pickup
-                      </dt>
-                      <dd className="text-base font-medium text-gray-900 dark:text-white">
-                        $99
-                      </dd>
-                    </dl>
+
                     <dl className="flex items-center justify-between gap-4">
                       <dt className="text-base font-normal text-gray-500 dark:text-gray-400">
                         Tax
                       </dt>
                       <dd className="text-base font-medium text-gray-900 dark:text-white">
-                        $799
+                        $100
                       </dd>
                     </dl>
                   </div>
@@ -73,7 +60,7 @@ export default function Cart() {
                       Total
                     </dt>
                     <dd className="text-base font-bold text-gray-900 dark:text-white">
-                      $8,191.00
+                      $ {Math.round(total,2) + 100}
                     </dd>
                   </dl>
                 </div>
@@ -149,14 +136,23 @@ export default function Cart() {
 function CartRow({ cartObject }) {
   let dispatch = useDispatch();
 
-  let { id } = cartObject;
+  let { id, quantity } = cartObject;
   let removeCart = () => {
     if (confirm("Do you want to delete this?")) dispatch(deleteCart({ id }));
   };
 
-  let changeQuantity =(type)=>{
+  let changeQuantityinCart = (type) => {
+    let finalQuantity = quantity;
 
-  }
+    if (type == "+") {
+      finalQuantity = quantity + 1;
+    } else {
+      if (quantity > 1) {
+        finalQuantity = quantity - 1;
+      }
+    }
+    dispatch(changeQuantity({ id, finalQuantity }));
+  };
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 md:p-6">
@@ -179,7 +175,7 @@ function CartRow({ cartObject }) {
         <div className="flex items-center justify-between md:order-3 md:justify-end">
           <div className="flex items-center">
             <button
-            onClick = {()=> changeQuantity('-')}
+              onClick={() => changeQuantityinCart("-")}
               type="button"
               id="decrement-button"
               data-input-counter-decrement="counter-input"
@@ -207,11 +203,11 @@ function CartRow({ cartObject }) {
               data-input-counter=""
               className="w-10 shrink-0 border-0 bg-transparent text-center text-sm font-medium text-gray-900 focus:outline-none focus:ring-0 dark:text-white"
               placeholder=""
-              defaultValue={cartObject.quantity}
+              value ={cartObject.quantity}
               required=""
             />
             <button
-            onClick = {()=> changeQuantity('+')}
+              onClick={() => changeQuantityinCart("+")}
               type="button"
               id="increment-button"
               data-input-counter-increment="counter-input"
